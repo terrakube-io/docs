@@ -10,6 +10,8 @@ These are planned and not yet released. Scope can change; follow progress in the
 * **Projects:** better navigation, access controls and shared configuration.
 * **Cost estimation:** Infracost estimates in runs, pull requests and cost policies. See [Cost Estimation](user-guide/cost-estimation.md) for what is possible today.
 * **Single-domain deployment:** an optional setup serving the UI, API, registry and Dex from one domain.
+* **Apply from a PR comment:** on GitHub, GitLab and Bitbucket Cloud, a `terrakube apply` comment needs an author with write access (GitHub, Bitbucket Cloud) or the Developer role (GitLab) on the repository. The VCS connection's token must be able to read the author's permission; if it cannot, apply comments are refused. Azure DevOps is not checked yet. See [Webhooks](user-guide/workspaces/webhooks.md#who-may-apply-from-a-comment-in-2350).
+* **Require an approved pull request:** a pull request trigger, or the organization as a minimum, can also require the pull request to be approved under the VCS's own rules before a `terrakube apply` comment runs, for the commit it applies. On GitHub the connection needs **Pull requests: read**. See [Webhooks](user-guide/workspaces/webhooks.md#require-an-approved-pull-request-in-2350).
 
 ### November 2026 (2.34.0)
 
