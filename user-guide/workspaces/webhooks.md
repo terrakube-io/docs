@@ -65,7 +65,8 @@ A `terrakube apply` comment starts the default template with `auto-apply`, so th
 | -------- | ---------------- | ------------ |
 | GitHub, GitHub Enterprise | Write access or more (`write`, `maintain` or `admin`) | `GET /repos/{owner}/{repo}/collaborators/{username}/permission` |
 | GitLab, GitLab EE/CE | The Developer role or more in the project, inherited memberships included | `GET /projects/:id/members/all/:user_id` |
-| Bitbucket, Azure DevOps | Not checked yet: comments work as before, and Terrakube logs a warning | – |
+| Bitbucket Cloud | Write access or more (`write` or `admin`), through a group or the project included | `GET /workspaces/{workspace}/permissions/repositories/{repo_slug}`, filtered by the author's UUID |
+| Azure DevOps | Not checked yet: comments work as before, and Terrakube logs a warning | – |
 
 Repository write access is not the same as the template's approval team: someone who can push to the repository can apply from a comment even if they are not on that team.
 
@@ -77,6 +78,9 @@ A refused comment starts no job and does not lock the workspace. Terrakube repli
 * **GitHub OAuth app or classic personal access token:** the `repo` scope, which the connection already needs to read private repositories.
 * **Fine-grained personal access token:** the **Metadata** repository permission (read) on the workspace's repository.
 * **GitLab:** a token with the `read_api` or `api` scope, whose user can see the project's members.
+* **Bitbucket Cloud:** a connection with **admin** permission on the repository, which creating the repository webhook already needs. With only write access, every `terrakube apply` comment is refused, and the API log says the connection needs admin permission.
+
+Bitbucket Server shares the Bitbucket connection type but does not send pull request comment webhooks, so it is not affected.
 
 The same reply appears when the provider fails to answer, for example on a temporary GitHub error. Comment `terrakube apply` again, or apply the plan from the Terrakube UI.
 
