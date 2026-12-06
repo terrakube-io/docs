@@ -68,7 +68,7 @@ A `terrakube apply` comment starts the default template with `auto-apply`, so th
 | Bitbucket Cloud | Write access or more (`write` or `admin`), through a group or the project included | `GET /workspaces/{workspace}/permissions/repositories/{repo_slug}`, filtered by the author's UUID |
 | Azure DevOps | Not checked yet: comments work as before, and Terrakube logs a warning | – |
 
-Repository write access is not the same as the template's approval team: someone who can push to the repository can apply from a comment even if they are not on that team.
+Repository write access is not the same as the template's approval team: someone who can push to the repository can apply from a comment even if they are not on that team. To also require an approved pull request, see [Require an approved pull request](#require-an-approved-pull-request-in-2350).
 
 A refused comment starts no job and does not lock the workspace. Terrakube replies on the pull request and reacts to the comment with 👎 on GitHub or ❌ on GitLab.
 
@@ -83,6 +83,54 @@ A refused comment starts no job and does not lock the workspace. Terrakube repli
 Bitbucket Server shares the Bitbucket connection type but does not send pull request comment webhooks, so it is not affected.
 
 The same reply appears when the provider fails to answer, for example on a temporary GitHub error. Comment `terrakube apply` again, or apply the plan from the Terrakube UI.
+
+### Require an approved pull request in 2.35.0
+
+Write access is not a two-person rule: someone who can push to the repository can open a pull request and apply their own change from a comment. The **approved** level adds a second condition: the pull request must also be approved under the VCS's own rules, for the commit the apply runs on. Terrakube asks the VCS for its decision instead of counting reviews, so branch protection, code owner review and dismissed or stale reviews all count.
+
+**Where to set it**
+
+| Setting | Where | Values |
+| ------- | ----- | ------ |
+| Require an approved pull request | Workspace **Settings > Webhook**, on a pull request trigger, once **Allow apply from a pull request comment** is on | Off (write access, the default) or on |
+| Minimum for every workspace | Organization **Settings > General > Apply from a pull request comment** | **Write access** (default) or **Approved pull request** |
+
+A workspace can raise the organization minimum, never lower it. Within a workspace, the strictest pull request trigger that can start an apply (plan on pull requests and apply from a comment both on) applies to every comment: which trigger a comment matches depends on the pull request's branch and changed files, which its author controls. The trigger list shows **Apply by comment once approved** on every apply trigger when any of them requires it.
+
+**How "approved" is decided**
+
+| Provider | Approved when | The VCS connection needs |
+| -------- | ------------- | ------------------------ |
+| GitHub, GitHub Enterprise | The pull request's GraphQL `reviewDecision` is `APPROVED`. It is empty when branch protection does not require a review, so such repositories are always refused. | **Pull requests: read** (GitHub App or fine-grained token), or the `repo` scope (OAuth app or classic token) |
+| GitLab, GitLab EE/CE | The approvals API reports `approved` with no `approvals_left`, and as many approvals as the merge request requires (at least one) come from people other than its author, **given after the latest push** | A token with the `read_api` or `api` scope |
+| Bitbucket Cloud, Azure DevOps | Approvals cannot be checked yet, so a comment that needs one is refused. Apply the plan from the Terrakube UI. | – |
+
+On every provider the comment is also refused when the pull request is closed or merged, or when the provider cannot be asked.
+
+**The apply runs on the approved commit.** The job checks out the pull request head read when the comment arrived, and the approval is read for that same head. If someone pushes in between, the apply is refused and has to be asked for again.
+
+**An approval of an earlier commit:**
+
+* **GitHub:** whether it still counts after a push is the repository's rule. Turn on **Dismiss stale pull request approvals when new commits are pushed** in branch protection.
+* **GitLab:** Terrakube checks it itself, since **Reset approvals on push** needs GitLab Premium. An approval counts only if it was given after the push of the current head, as GitLab records it (the merge request version), not the commit date, which the author chooses. On GitLab, clicking **Approve** again does nothing: the approver has to revoke the approval and approve again.
+
+**Recommended VCS settings**
+
+| | GitHub (branch protection of the base branch) | GitLab (merge request approvals) |
+| --- | --- | --- |
+| Require an approval | Require a pull request before merging, with at least one approval | An approval rule, or any approval from someone other than the author |
+| A new commit needs a new approval | Dismiss stale pull request approvals | Checked by Terrakube; **Reset approvals on push** (Premium) also helps |
+| Whoever pushes cannot approve | Require approval of the most recent reviewable push | **Prevent approvals by users who add commits** (Premium) |
+
+The two-person rule is between the pull request's author and its approver: the approver may be the one who comments `terrakube apply`.
+
+**What people see.** When approval is required, the plan comment says the pull request must be approved before commenting `terrakube apply` (or, on Bitbucket Cloud and Azure DevOps, to apply from the Terrakube UI). A refused comment starts no job and gets a reply that says why, for example:
+
+```
+⛔ @user cannot apply from a comment: this workspace requires the pull request to be approved first (current state: REVIEW_REQUIRED). Comment again once it is approved, or apply this plan from the Terrakube UI.
+```
+
+Other replies say that branch protection does not require a review (GitHub), that the approval was given before the latest push (GitLab), or that the pull request is not open.
 
 ### Provider support
 
