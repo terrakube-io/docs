@@ -14,6 +14,28 @@ If several workspaces use the same repository, tick **Share one webhook across t
 
 Changing the workspace's repository or VCS provider removes its webhook first, because the old webhook belongs to the old repository. Set it up again afterwards from this page.
 
+### Serving webhooks from a separate hostname
+
+By default, VCS providers call back to the API's own address. If the API sits on a private ingress, set `TerrakubeWebhookPublicUrl` to a public base URL that forwards to it. Helm users set `api.webhookPublicUrl` instead. Terrakube then registers `<base>/webhook/v2/<id>` with the provider. The base can include a path, for example an API Gateway stage such as `https://abc.execute-api.us-east-1.amazonaws.com/prod` or a reverse-proxy subpath. It must not have a query, a fragment, or a trailing slash. A single trailing slash is removed.
+
+```
+TerrakubeWebhookPublicUrl=https://hooks.terrakube.example.com
+```
+
+```yaml
+api:
+  webhookPublicUrl: "https://hooks.terrakube.example.com"
+```
+
+The relay must forward `/webhook/v2/*` to the API. If `WebhookV1Disabled=false`, it must also forward `/webhook/v1/*`. Only webhook callbacks use this base. OAuth callbacks, state, logs and uploads still use the API address.
+
+This setting needs the Terrakube release that includes [#4186](https://github.com/terrakube-io/terrakube/pull/4186).
+
+Changing the setting does not update hooks that already exist. To move one, turn **Enable VCS Webhook?** off and on again in the workspace's **Webhook** tab. Hooks are then registered with the new address:
+
+* GitHub and Bitbucket v1 hooks keep the address they were created with until they are recreated.
+* GitLab, Bitbucket v2 and Azure DevOps hooks move to the new address on the next sync.
+
 ### Webhook events
 
 Each row in the events table matches a specific kind of repository activity to a template:
