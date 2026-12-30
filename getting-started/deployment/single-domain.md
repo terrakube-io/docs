@@ -9,7 +9,7 @@ You can serve the UI, API, registry and Dex at one address, such as `https://ter
 ## Prepare the move
 
 1. Upgrade to 2.35 on your existing hostnames first. Follow the [upgrade and recovery guide](https://github.com/terrakube-io/terrakube/blob/main/docs/contributing/vcs-oauth-recovery.md). Stop every old API replica before starting the first new one. Verify a normal run before changing routing or enabling other features.
-2. Save your current ingress, issuer, client redirects and callback settings. Arrange to keep the old hostnames and certificates working **outside the shared ingress**. Enabling it removes the chart's separate UI, API and registry routes. Existing links, module sources and VCS registrations may still use them.
+2. Save your current ingress, issuer, client redirects, connector callbacks and CLI broker URL. Record each VCS provider’s OAuth callback and webhook URLs, including any `TerrakubeVcsPublicUrl` and `TerrakubeWebhookPublicUrl` overrides. Arrange to keep the old hostnames and certificates working **outside the shared ingress**. Enabling it removes the chart's separate UI, API and registry routes. Existing links, module sources and VCS registrations may still use them.
 3. Finish pending CLI runs. If you use dynamic credentials, preserve the issuer your cloud trusts with `DynamicCredentialHostname` and keep its discovery and key endpoints reachable.
 4. For each Dex connector that uses a callback, register `https://terrakube.example.com/dex/callback` with the upstream identity provider first. Keep the old callback registered. When you switch the Dex issuer, update the connector's `redirectURI` to the new callback. Test sign-in through each connector before retiring the old host.
 5. Register the shared URL on the existing Dex client. Changing the Dex issuer signs users out. Keep the old redirect URIs during the move.
@@ -103,4 +103,6 @@ JSON:API stays at `/api/v1/`. For new integrations on the shared host, use `/api
 
 ### Undo a routing change
 
-Pause new runs, finish active runs and restore the saved split-host values, issuer, connector callbacks, client redirects and CLI broker URL together. Verify discovery, login and a new plan on the original hosts before reopening traffic. This reverses the hostname change only. For a version downgrade, follow the recovery guide.
+Pause new runs and finish active runs. Restore the saved split-host values, issuer, connector callbacks, client redirects and CLI broker URL together. Restore any previous VCS and webhook URL overrides and remove any added for the move. Put each VCS provider’s OAuth callback and webhook URLs back, keeping the original callback IDs.
+
+Verify discovery, sign-in, VCS authorisation, webhook delivery and a fresh plan on the original hosts before reopening traffic. This reverses the hostname change only. For a version downgrade, follow the recovery guide.
