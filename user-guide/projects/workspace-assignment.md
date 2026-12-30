@@ -4,7 +4,12 @@ A workspace can belong to one project in its organization or stay unassigned. It
 
 ### Before assigning or moving workspaces
 
-Review [State shared](../workspaces/share-workspace-state.md) on the workspace and in the destination project. With **Project access**, all workspaces in the project can read that shared state, including workspaces added later. State can contain secrets. Check both who can read the workspace's state and which states it can read. Remove unwanted sharing first. Individual grants remain in place.
+State can contain secrets. Open **Settings → State shared** on the workspace you're moving to see who can read its state.
+
+1. Review [Organization access](../workspaces/share-workspace-state.md) and **Project access**. If you leave **Project access** on, every workspace in the destination project can read this state, including workspaces added later. Clear any unwanted access and click **Save settings**.
+2. With **Organization access** off, check **Workspaces with access**. Individual grants survive a move. To revoke one, match the workspace ID, click the trash icon on that row and confirm **Remove access**. This takes effect immediately. Access through the project or organization can still apply.
+
+To check which states the moving workspace can read, review the same settings on the workspaces that share state in the old and new projects.
 
 ### Assigning a Project when Creating a Workspace
 
