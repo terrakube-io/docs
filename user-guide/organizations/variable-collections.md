@@ -55,7 +55,11 @@ Open the project's **Variables** tab. Under **Effective variables**, choose a wo
 
 <figure><img src="../../.gitbook/assets/projects-effective-variables-235.png" alt="Effective variables for ledger-db with workspace, organization global and project collection sources"><figcaption><p>The payments collection supplies region and DEPLOY_KEY. The sensitive value is hidden, but you can still follow its source.</p></figcaption></figure>
 
-This view shows the current defaults. Check the run's inputs too. A template or imported command that sets `inputsTerraform` or `inputsEnv` supplies its own mapping for that category instead of loading all globals and collections. In a CLI-driven remote plan, `-var` and `-var-file` can override matching Terraform inputs.
+The table shows the current defaults for the selected workspace. It refreshes when you attach or detach a collection on this tab.
+
+If a template step or its imported command sets `inputsTerraform` or `inputsEnv`, Terrakube skips collections and unmapped organization globals for that category. This also applies to an empty mapping (`{}`). For each key, Terrakube checks values set directly on the workspace first, then the imported command's mapping, then the step's mapping.
+
+Check the run's inputs too. If you set `region` when creating a job through the API, Terrakube passes `TF_VAR_region` in place of the default Terraform input. Terraform variable files can still override it. In a CLI-driven remote plan, `-var` and `-var-file` can override matching Terraform inputs.
 
 ### Sensitive values in 2.34.0
 
