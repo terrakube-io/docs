@@ -1,58 +1,51 @@
 # Team Access
 
-Project-level team access lets you grant a team a specific role that applies to all workspaces within the project. This avoids having to configure permissions on each workspace individually.
+A team’s project role applies to every workspace in that project, including workspaces added later. Set up access before [moving workspaces](workspace-assignment.md#moving-workspaces).
 
 ### Permission Hierarchy
 
-Permissions are additive across a three-tier hierarchy — a grant at any level unlocks that access, and no level can take a permission away that a higher level already granted:
+Permissions add up across three levels. A more restrictive project role leaves the team's other grants in place.
 
-1. **Organization** — organization-level team permissions, see [Team Management](../organizations/team-management.md)
-2. **Project** — project-level role assigned on this Teams tab
-3. **Workspace** — workspace-level role assigned on a workspace's own [Team Access](../workspaces/team-access.md) tab
+1. **Organization** grants come from [Team Management](../organizations/team-management.md).
+2. **Project** grants come from the project's **Team access** tab.
+3. **Workspace** grants come from the workspace's [Team Access](../workspaces/team-access.md) tab.
+
+On the project page, open your role next to **New workspace** to see which teams grant access and which actions you can take.
 
 {% hint style="info" %}
-Workspaces that are not assigned to any project remain visible to all members of the organization (backward-compatible behavior).
+Organization team members can see unassigned workspaces. After assignment, a team needs project access, a direct workspace grant or **Manage Workspaces** in the organization. Check who gains or loses access before a move.
 {% endhint %}
 
 ### Project Roles
 
-| Role | Manage Project | Manage Workspace | Create Workspace | Plan Job | Approve Job | Destroy Job |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Admin | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Write | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Plan | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| Read | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Role | What it grants in this project |
+| --- | --- |
+| Read | View the project and its workspaces. |
+| Plan | Read access and permission to start plans. |
+| Write | Plan access plus creating and managing workspaces, managing state, approving runs and destroying resources. |
+| Admin | Write access plus editing project settings and managing team access. |
+| Custom | Choose **Manage workspaces**, **Manage state**, **Plan runs**, **Approve runs** and **Destroy runs** individually. |
+
+[Deleting a project](creating-projects.md#deleting-a-project) requires **Manage Workspaces** in the organization, even for a project admin. Attaching or detaching [variable collections](../organizations/variable-collections.md) requires **Manage Collections**.
 
 ### Adding a Team
 
-Open the project and click the **Teams** tab.
+1. Open **Team access** as a project admin or with **Manage Workspaces** in the organization.
+2. Under **Add Team**, select the team. The role starts on **Write**, which includes permission to destroy resources. Choose the least privilege the team needs.
+3. For **Custom**, check each permission individually. Click **Add Team** and verify the permissions in the table.
 
-<figure><img src="../../.gitbook/assets/projects-team-access-tab.png" alt=""><figcaption></figcaption></figure>
-
-Select a team from the dropdown, choose a role, and click **Add Team**.
-
-<figure><img src="../../.gitbook/assets/projects-team-add-dialog.png" alt=""><figcaption></figcaption></figure>
-
-The team will appear in the access table and the selected role will be applied to all workspaces in the project.
+<figure><img src="../../.gitbook/assets/projects-team-access-235.png" alt="Team access for payments showing the permissions of Admin, Plan and Read teams"><figcaption><p>The payments-devs team can plan. Its project role gives it no approval or destroy permission.</p></figcaption></figure>
 
 ### Changing a Team's Role
 
-In the Team Access table, click the **Change** button on the row of the team you want to update. Select the new role from the dropdown.
-
-<figure><img src="../../.gitbook/assets/projects-team-change-role.png" alt=""><figcaption></figcaption></figure>
-
-{% hint style="info" %}
-Hover over a role tag in the table to see a description of what the role allows.
-{% endhint %}
+Click **Change** on the team's row. Select the new role and check individual permissions for **Custom**. Click **Save**. Before reducing access, review any grants the team also has at organization or workspace level.
 
 ### Removing a Team
 
-Click the **Remove** button on the team's row in the Team Access table to revoke the team's access to the project.
-
-<figure><img src="../../.gitbook/assets/projects-team-remove.png" alt=""><figcaption></figcaption></figure>
+On the team's row, click **Remove** and confirm **Yes**. This removes that team's project grant. Check any organization or workspace grants that still apply.
 
 ### Destroy and approval controls in 2.34.0
 
-Project access includes a `destroyJob` flag for Custom access. It defaults to **true**, including migrated entries; Admin/Write always allow destroy and Plan/Read do not. A destroy approver needs destroy permission too. Grants at organization or workspace level remain additive.
+The `destroyJob` flag for Custom access defaults to **true** in 2.34.0, including for migrated entries. Review **Destroy runs** after upgrading. Admin and Write allow destroy. Plan and Read do not. A destroy approver also needs permission to destroy.
 
-Enable the workspace's `requireApproveToApply` setting to require approval permission when starting an apply without an approval step. Project-level plan/approve rights are also recognized by the Terraform-compatible API. See [Run Restrictions](../workspaces/run-restrictions.md).
+Enable the workspace's `requireApproveToApply` setting to require approval permission when starting an apply without an approval step. Project plan and approval rights also apply through the Terraform-compatible API. See [Run Restrictions](../workspaces/run-restrictions.md).
